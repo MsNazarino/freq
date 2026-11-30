@@ -1,0 +1,55 @@
+import numpy as np
+
+
+def compute_risk(turnover, nb_trx, liabilities,
+                 prev_turnover, prev_nb_trx, prev_liabilities):
+    """Rule-based рівень ризику. Рівні взаємовиключні:
+    Critical > High > Medium > Low."""
+
+    critical_risk = (
+        ((turnover < 100) & (liabilities < 10_000))
+        | (
+            (turnover < 500) & (nb_trx <= 3) & (liabilities < 10_000)
+            & (prev_turnover < 500) & (prev_nb_trx <= 3) & (prev_liabilities < 10_000)
+        )
+    )
+
+    high_risk = (
+        (turnover < 2_500) & (nb_trx <= 3) & (liabilities < 10_000)
+    ) & ~critical_risk
+
+    medium_risk = (
+        (
+            (turnover >= 500)
+            & (turnover < 8_647)
+            & (nb_trx <= 5)
+            & (liabilities < 10_000)
+        )
+        | (
+            (prev_turnover > 0)
+            & (prev_nb_trx > 0)
+            & (prev_liabilities > 0)
+            & (turnover <= prev_turnover * 0.3)        # падіння на 70%+
+            & (nb_trx <= prev_nb_trx * 0.4)            # падіння на 60%+
+            & (liabilities <= prev_liabilities * 0.3)  # падіння на 70%+
+        )
+    ) & ~critical_risk & ~high_risk
+
+    return np.select(
+        [critical_risk, high_risk, medium_risk],
+        ["Critical", "High", "Medium"],
+        default="Low",
+    )
+
+
+# Поточний місяць
+df_mnmp[f"RISK_{month}"] = compute_risk(
+    turnover, nb_trx, liabilities,
+    prev_turnover, prev_nb_trx, prev_liabilities,
+)
+
+# Попередній місяць
+df_mnmp[f"RISK_{past_month_1}"] = compute_risk(
+    prev_turnover, prev_nb_trx, prev_liabilities,
+    prev2_turnover, prev2_nb_trx, prev2_liabilities,
+)
