@@ -1,0 +1,81 @@
+1. prozorro_final — детальна таблиця
+Один рядок = один учасник в одному лоті тендера.
+
+Тендер:
+tenderID — номер тендера на Prozorro
+lot_id — ідентифікатор лоту (порожній, якщо тендер без лотів)
+procurementMethodType — вид процедури (спрощена, відкриті торги, переговорна тощо)
+mainProcurementCategory — товари / послуги / роботи
+status — статус лоту або тендера (триває, завершено, не відбувся, скасовано)
+Active_Tender — 1 = тендер ще триває, 0 = завершений
+
+Замовник (хто купує):
+buyer_edrpou, buyer_name — ЄДРПОУ та назва замовника
+buyer_kind — тип замовника за Prozorro
+buyer_region — область
+buyer_is_state — 1 = державний/комунальний замовник
+buyer_is_client — 1 = клієнт банку
+buyer_revenue_2025 — виручка за 2025 рік
+buyer_reg_date — дата реєстрації
+
+Учасник (хто продає):
+participant_edrpou, participant_name — ЄДРПОУ (або ІПН ФОП) та назва учасника
+participant_is_state — 1 = державне/комунальне підприємство
+participant_is_fop — 1 = ФОП
+participant_is_client — 1 = клієнт банку
+participant_revenue_2025 — виручка за 2025 рік
+participant_reg_date — дата реєстрації
+is_winner — 1 = переміг у цьому лоті
+
+Суми:
+expected_amount — очікувана вартість лоту (бюджет замовника)
+bid_amount — ціна, запропонована учасником
+win_amount — сума, з якою учасника визнано переможцем
+
+Дати:
+date_created — дата створення тендера
+bid_date — дата подання пропозиції
+win_date — дата визначення переможця
+month, quarter — місяць і квартал події
+
+Підсумки по учаснику (дублюються на всіх його рядках, тому не підсумовувати по стовпцю):
+participant_bid_sum_month / _quarter — сума всіх пропозицій учасника за місяць / квартал
+participant_win_sum_month / _quarter — сума всіх перемог учасника за місяць / квартал
+participant_n_participations — кількість лотів, у яких учасник брав участь
+participant_n_wins — кількість виграних лотів
+
+Предмет закупівлі:
+cpv, cpv_description — код і назва товару/послуги за класифікатором ДК 021
+quantity, unit — кількість і одиниця виміру
+
+2. participants_by_quarter — учасники (продавці) по кварталах
+Один рядок = один учасник за один квартал.
+
+participant_edrpou, participant_name — ЄДРПОУ та назва учасника
+quarter — квартал
+bid_sum — сума всіх пропозицій учасника за квартал
+win_sum — сума всіх перемог учасника за квартал
+n_participations — кількість лотів, у яких брав участь
+n_wins — кількість виграних лотів
+participant_is_client — 1 = клієнт банку
+participant_is_state — 1 = державне/комунальне підприємство
+participant_revenue_2025 — виручка за 2025 рік
+participant_reg_date — дата реєстрації
+
+3. buyers_by_quarter — замовники (покупці) по кварталах
+Один рядок = один замовник за один квартал.
+
+buyer_edrpou, buyer_name — ЄДРПОУ та назва замовника
+quarter — квартал
+n_tenders — кількість тендерів
+n_lots — кількість лотів
+expected_sum — сумарна очікувана вартість лотів (бюджет)
+win_sum — сума, на яку визначено переможців
+n_lots_with_winner — кількість лотів з визначеним переможцем
+n_active_lots — кількість лотів, що ще тривають
+n_participations — кількість отриманих пропозицій
+buyer_kind, buyer_region — тип замовника та область
+buyer_is_state — 1 = державний/комунальний замовник
+buyer_is_client — 1 = клієнт банку
+buyer_revenue_2025 — виручка за 2025 рік
+buyer_reg_date — дата реєстрації
