@@ -10,6 +10,7 @@
   2. Бере summary.csv (учасники в лотах) + тендери без учасників з tenders.csv.
   3. Додає мітки: державний замовник / учасник, клієнт банку, активний тендер.
   4. Додає виручку за рік і дату реєстрації для замовника та учасника.
+     Лишає лише учасників MNMP: виручка < MNMP_MAX_REVENUE.
   5. Рахує для кожного учасника суми пропозицій і перемог по місяцях і кварталах,
      кількість участей і перемог — починаючи з PERIOD_START.
 
@@ -44,6 +45,10 @@ FIN_FILE = "df_2025_2026-01-01_2026-11-10.parquet"
 FIN_PATH = fr"M:\Controlling\Data_Science_Projects\Financial_indicators_tool\{FIN_FILE}"
 REVENUE_YEAR = "2025"        # лише для назви колонки
 REVENUE_COL = "REVENUE_CUR"
+
+# Фільтр MNMP за виручкою: лишаються лише учасники з REVENUE_CUR < MNMP_MAX_REVENUE
+MNMP_MAX_REVENUE = 50_000
+KEEP_UNKNOWN_REVENUE = False  # True = не відкидати учасників, для яких виручки немає у файлі
 
 # Дата реєстрації
 UBKI_PATH = r"C:\repo\data-science\Nazar Hnatyshyn\CORP\UBKI_v2_parser\uBKI_v3\ubki_v3.xlsx"
@@ -162,6 +167,28 @@ def add_company_info(df: pd.DataFrame, rev: pd.Series, reg: pd.Series) -> pd.Dat
         df[f"{side}_revenue_{REVENUE_YEAR}"] = df[f"{side}_edrpou"].map(rev)
         df[f"{side}_reg_date"] = df[f"{side}_edrpou"].map(reg)
     return df
+
+
+def filter_mnmp(df: pd.DataFrame) -> pd.DataFrame:
+    """Лишає учасників сегмента MNMP (виручка < MNMP_MAX_REVENUE).
+    Рядки без учасника (тендери, де учасників ще не видно) лишаються."""
+    rev = df[f"participant_revenue_{REVENUE_YEAR}"]
+    has_p = df["participant_edrpou"].notna()
+    mnmp = rev < MNMP_MAX_REVENUE
+    if KEEP_UNKNOWN_REVENUE:
+        mnmp = mnmp | rev.isna()
+
+    codes = df.loc[has_p, ["participant_edrpou"]].assign(rev=rev[has_p]).drop_duplicates("participant_edrpou")
+    print("Фільтр MNMP за виручкою:")
+    print(f"  учасників усього: {len(codes)}")
+    print(f"  з виручкою < {MNMP_MAX_REVENUE}: {(codes['rev'] < MNMP_MAX_REVENUE).sum()}")
+    print(f"  з виручкою >= {MNMP_MAX_REVENUE}: {(codes['rev'] >= MNMP_MAX_REVENUE).sum()} — відкинуто")
+    print(f"  без виручки у файлі: {codes['rev'].isna().sum()} — "
+          f"{'лишено' if KEEP_UNKNOWN_REVENUE else 'відкинуто'}")
+
+    out = df[~has_p | mnmp].copy()
+    print(f"  рядків: {len(df)} -> {len(out)}")
+    return out
 
 
 # ---------- 2. Тендери ----------
@@ -287,6 +314,7 @@ def main():
     df = load_tenders()
     df = add_flags(df, clients)
     df = add_company_info(df, rev, reg)
+    df = filter_mnmp(df)
     df = add_periods_and_sums(df)
     df = df[COLUMNS]
 
