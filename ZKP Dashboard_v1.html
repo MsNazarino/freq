@@ -11,55 +11,60 @@
   --warn:#b45309; --err:#b91c1c; --info:#1d4ed8;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;overflow:hidden}
 body{font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
 button,select,input{font:inherit}
-#app{display:flex;flex-direction:column;min-height:100vh}
-.topbar{display:flex;align-items:center;gap:16px;background:var(--lime);padding:10px 18px;min-height:64px}
-.brand{font-size:22px;width:210px;display:flex;align-items:baseline;gap:8px}
+#app{position:fixed;left:0;top:0;width:1440px;height:900px;transform-origin:0 0;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+.topbar{display:flex;align-items:center;gap:14px;background:var(--lime);padding:0 16px;height:56px;flex:none}
+.brand{font-size:21px;width:190px;display:flex;align-items:baseline;gap:8px;flex:none}
 .ver{font-size:11px;color:#3f5f1f;cursor:pointer;text-decoration:underline dotted}
-.topbar h1{flex:1;margin:0;font-weight:400;font-size:26px;text-align:center}
-.actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.topbar h1{flex:1;margin:0;font-weight:400;font-size:24px;text-align:center;white-space:nowrap}
+.actions{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;justify-content:flex-end}
 .asof{font-size:12px;color:#3f5f1f;margin-right:6px;white-space:nowrap}
-.btn{border:1px solid #9fbf5c;background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.btn{border:1px solid #9fbf5c;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;white-space:nowrap}
 .btn:hover{background:#f3f9e6}
 .btn.primary{background:#3f8f4f;color:#fff;border-color:#3f8f4f;font-weight:600}
 .btn.primary:hover{background:#357a43}
 .btn:disabled{opacity:.6;cursor:wait}
-.sel{border:1px solid #9fbf5c;border-radius:8px;padding:5px 6px;background:#fff;max-width:230px}
+.sel{border:1px solid #9fbf5c;border-radius:8px;padding:4px 6px;background:#fff;max-width:210px}
 .layout{display:flex;flex:1;min-height:0}
-.sidebar{width:228px;background:var(--lime);padding:14px 12px;display:flex;flex-direction:column;gap:14px}
-.slicer{border:3px solid #fff;border-radius:16px;padding:10px 10px 8px}
-.slicer-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
-.slicer-title{font-size:16px}
+.sidebar{width:206px;flex:none;background:var(--lime);padding:10px 10px 12px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.slicer{border:3px solid #fff;border-radius:16px;padding:8px 8px 6px;flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+#slBank{flex:.8 1 0}
+.slicer-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;flex:none}
+.slicer-title{font-size:15px}
 .slicer-clear{font-size:11px;color:#3f5f1f;cursor:pointer;text-decoration:underline;visibility:hidden}
 .slicer.active .slicer-clear{visibility:visible}
-.slicer-list{max-height:220px;overflow:auto;padding-right:4px}
-.sl-item{display:flex;align-items:center;gap:10px;padding:4px 2px;cursor:pointer;font-size:15px}
-.sl-item input{width:17px;height:17px;accent-color:#222;margin:0;cursor:pointer}
+.slicer-list{flex:1;min-height:0;overflow:auto;padding-right:4px}
+.sl-item{display:flex;align-items:center;gap:9px;padding:3px 2px;cursor:pointer;font-size:14px}
+.sl-item input{width:16px;height:16px;accent-color:#222;margin:0;cursor:pointer}
 .sl-empty{font-size:12px;color:#4b5f2b}
-.sidebar .btn{width:100%}
-main{flex:1;padding:16px 18px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.banner{border-radius:10px;padding:10px 14px;font-size:13px;display:none}
+.sidebar .btn{width:100%;flex:none}
+main{flex:1;padding:10px 14px 14px;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.statusbar{display:flex;align-items:center;gap:8px;height:26px;flex:none;overflow:hidden}
+.banner{border-radius:999px;padding:3px 12px;font-size:12px;display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
 .banner.show{display:block}
 .banner.info{background:#eef6e3;border:1px solid #c5e0a0}
 .banner.error{background:#fdecec;border:1px solid #f3b4b4;color:var(--err)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;min-height:0}
-.chip{background:#fff;border:1px solid #cfe3a8;border-radius:999px;padding:3px 10px;font-size:12px;display:flex;gap:6px;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:nowrap;min-width:0;overflow:hidden;flex:0 1 auto}
+.chip{background:#fff;border:1px solid #cfe3a8;border-radius:999px;padding:2px 10px;font-size:12px;display:flex;gap:6px;align-items:center;white-space:nowrap;flex:none}
 .chip b{font-weight:600}
 .chip .x{cursor:pointer;color:var(--muted)}
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
-.kpi{background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px 10px 14px;text-align:center;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:4px}
-.kpi-title{font-size:17px;color:#333}
-.kpi-val{font-size:48px;line-height:1.1;color:var(--kpi);font-weight:500;letter-spacing:.5px}
-.kpi-delta{font-size:20px;color:var(--kpi);min-height:26px}
-.kpi-cmp{font-size:12px;color:var(--muted);min-height:16px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;height:122px;flex:none}
+.kpi{background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:8px 8px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
+.kpi-title{font-size:15px;color:#333;white-space:nowrap}
+.kpi-val{font-size:40px;line-height:1.05;color:var(--kpi);font-weight:500;letter-spacing:.5px}
+.kpi-delta{font-size:16px;color:var(--kpi);min-height:21px}
+.kpi-cmp{font-size:11px;color:var(--muted);min-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi-cmp .up{color:#15803d}.kpi-cmp .down{color:var(--err)}
-.grid{display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:minmax(260px,1fr) minmax(260px,1fr);grid-template-areas:"bank income" "pilot income";gap:14px;flex:1;min-height:560px}
-.card{background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:12px 14px;display:flex;flex-direction:column;min-height:0}
+.grid{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"bank income" "pilot income";gap:12px;flex:1;min-height:0}
+.empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:40px;font-size:16px;line-height:1.6;background:rgba(244,246,242,.85);border-radius:16px;z-index:2}
+.empty.show{display:flex}
+.card{background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:10px 12px;display:flex;flex-direction:column;min-height:0}
 .card h3{margin:0 0 6px;font-size:13px;font-weight:600;color:#444}
 .card .hint{font-size:11px;color:var(--muted);font-weight:400;margin-left:6px}
-.chart-wrap{position:relative;flex:1;min-height:0}
+.chart-wrap{position:relative;flex:1;min-height:0;min-width:0;overflow:hidden}
+.card{min-width:0}
 #cardBank{grid-area:bank}#cardPilot{grid-area:pilot}#cardIncome{grid-area:income}
 .busy{position:fixed;inset:0;background:rgba(255,255,255,.6);display:none;align-items:center;justify-content:center;z-index:50;font-size:16px}
 .busy.show{display:flex}
@@ -101,7 +106,6 @@ table.t.dup{width:auto;min-width:520px;margin-top:8px}
 .mt div b{display:block;font-size:14px}
 .mt div.cur{outline:2px solid #3f8f4f}
 #printArea{display:none}
-@media (max-width:1200px){.kpi-val{font-size:36px}.brand{width:auto}}
 @media print{
   @page{size:A4 landscape;margin:6mm}
   body{background:#fff}
@@ -145,8 +149,7 @@ table.t.dup{width:auto;min-width:520px;margin-top:8px}
       <button class="btn" id="btnReset" data-noexport data-i18n="resetFilters">Скинути фільтри</button>
     </aside>
     <main>
-      <div class="banner" id="banner"></div>
-      <div class="chips" id="chips"></div>
+      <div class="statusbar"><div class="banner" id="banner"></div><div class="chips" id="chips"></div></div>
       <section class="kpis">
         <div class="kpi" id="kPot"><div class="kpi-title" data-i18n="kPot"></div><div class="kpi-val">–</div><div class="kpi-delta"></div><div class="kpi-cmp"></div></div>
         <div class="kpi" id="kEng"><div class="kpi-title" data-i18n="kEng"></div><div class="kpi-val">–</div><div class="kpi-delta"></div><div class="kpi-cmp"></div></div>
@@ -155,7 +158,8 @@ table.t.dup{width:auto;min-width:520px;margin-top:8px}
         <div class="kpi" id="kConv"><div class="kpi-title" data-i18n="kConv"></div><div class="kpi-val">–</div><div class="kpi-delta"></div><div class="kpi-cmp"></div></div>
       </section>
       <section class="grid">
-        <div class="card" id="cardBank"><h3><span data-i18n="chBank"></span><span class="hint" data-i18n="clickHint" data-noexport></span></h3><div class="chart-wrap"><canvas id="chBank"></canvas></div></div>
+        <div class="empty" id="empty"></div>
+        <div class="card" id="cardBank"><h3><span data-i18n="chBank"></span> <span id="bankTopTag" style="font-weight:400"></span><span class="hint" data-i18n="clickHint" data-noexport></span></h3><div class="chart-wrap"><canvas id="chBank"></canvas></div></div>
         <div class="card" id="cardPilot"><h3><span data-i18n="chPilot"></span><span class="hint" data-i18n="clickHint" data-noexport></span></h3><div class="chart-wrap"><canvas id="chPilot"></canvas></div></div>
         <div class="card" id="cardIncome"><h3><span data-i18n="chIncome"></span><span class="hint" data-i18n="clickHint" data-noexport></span></h3><div class="chart-wrap"><canvas id="chIncome"></canvas></div></div>
       </section>
@@ -206,8 +210,26 @@ table.t.dup{width:auto;min-width:520px;margin-top:8px}
 <script>
 'use strict';
 /* ======================= ВЕРСІЇ / CHANGELOG ======================= */
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.2';
 const CHANGELOG = [
+  { v:'1.0.2', date:'2026-12-04',
+    uk:['Розрахунки приведено до DAX-мір Power BI: Total Income = SUM(Income_Value) за весь період; Total Engaged = кількість рядків з Is_Engaged = 1; Total Potential Clients = COUNTROWS(potential_clients) з дублікатами.',
+        'Дельти: внесок останнього місяця в поточному фільтрі (MAX Pilot Month / останній Income Date), як Engaged / Card / Conv / Income MoM Text.',
+        'Графік банків — Топ-3 з рівними значеннями, як у Power BI (змінюється в ⚙).',
+        'Збережені налаштування автоматично переведено на логіку Power BI.'],
+    en:['Calculations now follow the Power BI DAX measures: Total Income = SUM(Income_Value) over all dates; Total Engaged = count of rows with Is_Engaged = 1; Total Potential Clients = COUNTROWS(potential_clients) incl. duplicates.',
+        'Deltas: latest month contribution in the current filter (MAX Pilot Month / latest Income Date), like Engaged / Card / Conv / Income MoM Text.',
+        'Bank chart shows Top 3 incl. ties, as in Power BI (configurable in ⚙).',
+        'Saved settings were migrated to the Power BI logic automatically.'] },
+  { v:'1.0.1', date:'2026-12-04',
+    uk:['Дашборд завжди вміщується в один екран без прокрутки (як «Fit to page» у Power BI) — при будь-якому розмірі вікна і масштабі 100%.',
+        'Фільтри, KPI і графіки ділять висоту екрана; довгі списки фільтрів прокручуються всередині блоку.',
+        'Рядок статусу і чипи фільтрів займають один рядок; довгий вибір скорочується (наведіть, щоб побачити всі значення).',
+        'Як у Power BI: вибір у фільтрі зліва прибирає зайві стовпчики з графіка, а клік по графіку лише підсвічує вибране.'],
+    en:['The dashboard always fits one screen without scrolling (like Power BI "Fit to page") at any window size at 100% zoom.',
+        'Filters, KPIs and charts share the screen height; long filter lists scroll inside their box.',
+        'Status line and filter chips take one row; long selections are shortened (hover to see all values).',
+        'Like Power BI: a selection in the left filters removes other bars from the chart, while clicking a chart only highlights.'] },
   { v:'1.0.0', date:'2026-11-27',
     uk:['Перша версія: відтворення ZKP Adhoc Dashboard з Power BI.',
         'Кнопка «Оновити»: папку вибирають один раз, далі файли знаходяться і перечитуються автоматично.',
@@ -262,8 +284,8 @@ const I18N = {
   dataTitle:'Дані та перевірки',file:'Файл',path:'Шлях',size:'Розмір',modified:'Змінено',rows:'Рядків',checks:'Перевірки',noData:'Дані ще не завантажені.',
   settingsTitle:'Налаштування',folders:'Папки з даними',addFolder:'+ Додати папку',forgetFolders:'Забути папки',noFolders:'Папку ще не вибрано.',
   foldersHint:'Файли шукаються в цих папках і їхніх підпапках (до 3 рівнів).',
-  fileNames:'Назви файлів',joinKey:'Ключ зв\u2019язку Dim ↔ Fact',incomeMode:'Як рахувати Total Income',
-  m_all:'Весь дохід',m_after:'Після місяця пілоту (з наступного місяця)',m_from:'З місяця пілоту включно',m_date:'Від дати',
+  fileNames:'Назви файлів',bankTop:'Графік банків',topN:'Топ-{n} (з рівними значеннями)',topAll:'Усі банки',likePbi:'як у Power BI',chBankTop:'Топ-{n}',joinKey:'Ключ зв\u2019язку Dim ↔ Fact',incomeMode:'Як рахувати Total Income',
+  m_all:'Весь дохід — SUM(Income_Value), як у Power BI',m_after:'Після місяця пілоту (з наступного місяця)',m_from:'З місяця пілоту включно',m_date:'Від дати',
   incomeFrom:'Дата початку (для «Від дати»)',
   modeTotals:'Total Income за кожним варіантом (за останнім оновленням). Оберіть той, що збігається з Power BI:',
   save:'Зберегти',cancel:'Скасувати',close:'Закрити',clearHistory:'Очистити історію',confirmClear:'Видалити всю історію оновлень і знімки?',
@@ -299,8 +321,8 @@ const I18N = {
   dataTitle:'Data & checks',file:'File',path:'Path',size:'Size',modified:'Modified',rows:'Rows',checks:'Checks',noData:'No data loaded yet.',
   settingsTitle:'Settings',folders:'Data folders',addFolder:'+ Add folder',forgetFolders:'Forget folders',noFolders:'No folder selected yet.',
   foldersHint:'Files are searched in these folders and their subfolders (up to 3 levels).',
-  fileNames:'File names',joinKey:'Dim ↔ Fact join key',incomeMode:'How Total Income is counted',
-  m_all:'All income',m_after:'After pilot month (from the next month)',m_from:'From pilot month (inclusive)',m_date:'From date',
+  fileNames:'File names',bankTop:'Bank chart',topN:'Top {n} (ties included)',topAll:'All banks',likePbi:'as in Power BI',chBankTop:'Top {n}',joinKey:'Dim ↔ Fact join key',incomeMode:'How Total Income is counted',
+  m_all:'All income — SUM(Income_Value), as in Power BI',m_after:'After pilot month (from the next month)',m_from:'From pilot month (inclusive)',m_date:'From date',
   incomeFrom:'Start date (for "From date")',
   modeTotals:'Total Income for each option (last refresh). Pick the one that matches Power BI:',
   save:'Save',cancel:'Cancel',close:'Close',clearHistory:'Clear history',confirmClear:'Delete the whole refresh history and snapshots?',
@@ -334,7 +356,7 @@ const KV = (() => {
 /* ======================= STATE ======================= */
 const DEFAULT_SETTINGS = {
   files:{ pot:'potential_client.csv', dim:'PBI_Dim_Clients.csv', fact:'PBI_Fact_Income.csv' },
-  joinKey:'IDENTIFYCODE', incomeMode:'after', incomeFrom:'2026-01', maxDepth:3, dedupe:false
+  joinKey:'IDENTIFYCODE', incomeMode:'all', incomeFrom:'2026-01', maxDepth:3, dedupe:false, bankTopN:3, settingsVer:2
 };
 const S = {
   lang: localStorage.getItem('zkp:lang') || 'uk',
@@ -342,7 +364,8 @@ const S = {
   raw:null, cube:null, source:'none', error:null,
   snapshots:[], log:[], handles:[],
   filters:{ pilot:new Set(), income:new Set(), bank:new Set() },
-  compareId:''
+  compareId:'',
+  fsrc:{ pilot:'slicer', income:'slicer', bank:'slicer' }
 };
 const $ = s => document.querySelector(s);
 const t = (k, p) => { let s = (I18N[S.lang] && I18N[S.lang][k]) ?? I18N.uk[k] ?? k; if (p) for (const x in p) s = s.split('{' + x + '}').join(p[x]); return s; };
@@ -478,7 +501,7 @@ function buildCube(raw, st, files){
   for (const r of dimRows){
     const kk = r.bank + '|' + r.pm; let a = dimAgg.get(kk);
     if (!a){ a = { b:r.bank, p:r.pm, e:0, c:0, n:0 }; dimAgg.set(kk, a); }
-    a.e += r.eng; a.c += r.cards; a.n++;
+    a.e += r.eng === 1 ? 1 : 0; a.c += r.cards; a.n++;
     if (r.eng > 0 && !r.pm) engNoPilot++;
   }
   const potBank = new Map(), potAll = new Set(); let potDup = 0, potRows = 0;
@@ -538,8 +561,8 @@ function agg(c, f, ignore){
 }
 function kpis(c, f){
   const a = agg(c, f);
-  const lastP = [...a.byPilot.keys()].filter(k => a.byPilot.get(k).e > 0).sort().pop();
-  const lastM = [...a.byMonth.keys()].filter(k => a.byMonth.get(k) !== 0).sort().pop();
+  const lastP = [...a.byPilot.keys()].sort().pop();
+  const lastM = [...a.byMonth.keys()].sort().pop();
   const lp = lastP ? a.byPilot.get(lastP) : { e:0, c:0 };
   return { pot:a.pot, engaged:a.engaged, income:a.income, cards:a.cards, conv: a.pot ? a.engaged / a.pot : null,
     d:{ engaged: lp.e, cards: lp.c, income: lastM ? a.byMonth.get(lastM) : 0, conv: a.pot ? lp.e / a.pot : 0 }, lastP, lastM };
@@ -676,7 +699,7 @@ const valueLabels = {
   }
 };
 function toggleFilter(dim, key, multi){
-  const set = S.filters[dim];
+  const set = S.filters[dim]; S.fsrc[dim] = 'chart';
   if (key == null) set.clear();
   else if (multi){ set.has(key) ? set.delete(key) : set.add(key); }
   else if (set.size === 1 && set.has(key)) set.clear();
@@ -694,7 +717,7 @@ function makeCharts(){
   };
   const hover = (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; };
   chBank = new Chart($('#chBank'), {
-    type:'bar', data:{ labels:[], datasets:[{ data:[], backgroundColor:[], borderRadius:4, barPercentage:.8, categoryPercentage:.9 }] },
+    type:'bar', data:{ labels:[], datasets:[{ data:[], backgroundColor:[], borderRadius:4, barPercentage:.8, categoryPercentage:.9, maxBarThickness:44 }] },
     options:{ indexAxis:'y', maintainAspectRatio:false, animation:{ duration:250 }, layout:{ padding:{ right:36 } },
       interaction:{ mode:'index', axis:'y', intersect:false }, onClick: click('bank'), onHover: hover,
       plugins:{ legend:{ display:false }, valueLabels:{ on:true },
@@ -703,7 +726,7 @@ function makeCharts(){
     plugins:[valueLabels]
   });
   chPilot = new Chart($('#chPilot'), {
-    type:'bar', data:{ labels:[], datasets:[{ data:[], backgroundColor:[], borderRadius:4, barPercentage:.85, categoryPercentage:.9 }] },
+    type:'bar', data:{ labels:[], datasets:[{ data:[], backgroundColor:[], borderRadius:4, barPercentage:.85, categoryPercentage:.9, maxBarThickness:72 }] },
     options:{ maintainAspectRatio:false, animation:{ duration:250 }, layout:{ padding:{ top:18 } },
       interaction:{ mode:'index', axis:'x', intersect:false }, onClick: click('pilot'), onHover: hover,
       plugins:{ legend:{ display:false }, valueLabels:{ on:true },
@@ -760,7 +783,11 @@ function renderCharts(){
   const c = S.cube, f = S.filters;
   if (!c){ [chBank, chPilot, chIncome].forEach(ch => { ch.data.labels = []; ch.data.datasets.forEach(d => d.data = []); ch.update(); }); return; }
   const ab = agg(c, f, 'bank');
-  const banks = [...ab.byBank].filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1] || String(x[0]).localeCompare(y[0]));
+  const own = d => S.fsrc[d] === 'slicer' && f[d].size ? (k => f[d].has(k)) : (() => true);
+  const banks = [...ab.byBank].filter(([k, v]) => v > 0 && own('bank')(k)).sort((x, y) => y[1] - x[1] || String(x[0]).localeCompare(y[0]));
+  const topN = Number(S.settings.bankTopN) || 0;
+  if (topN && banks.length > topN){ const thr = banks[topN - 1][1]; banks.splice(0, banks.length, ...banks.filter(x => x[1] >= thr)); }
+  $('#bankTopTag').textContent = topN ? '(' + t('chBankTop', { n: topN }) + ')' : '';
   chBank.$keys = banks.map(x => x[0]);
   chBank.data.labels = banks.map(x => x[0] || t('blank'));
   chBank.data.datasets[0].data = banks.map(x => x[1]);
@@ -768,7 +795,7 @@ function renderCharts(){
   chBank.update();
 
   const ap = agg(c, f, 'pilot');
-  const pms = [...ap.byPilot.keys()].sort();
+  const pms = [...ap.byPilot.keys()].filter(own('pilot')).sort();
   chPilot.$keys = pms; chPilot.$cards = pms.map(p => ap.byPilot.get(p).c);
   chPilot.data.labels = pms; chPilot.data.datasets[0].data = pms.map(p => ap.byPilot.get(p).e);
   chPilot.data.datasets[0].backgroundColor = chPilot.data.datasets[0].hoverBackgroundColor = colors(pms, f.pilot);
@@ -776,7 +803,7 @@ function renderCharts(){
 
   const ai = agg(c, f, 'income'); const snap = compareCube();
   const ao = snap ? agg(snap.cube, f, 'income') : null;
-  const months = [...new Set([...ai.byMonth.keys(), ...(ao ? ao.byMonth.keys() : [])])].sort();
+  const months = [...new Set([...ai.byMonth.keys(), ...(ao ? ao.byMonth.keys() : [])])].filter(own('income')).sort();
   chIncome.$keys = months; chIncome.data.labels = months;
   const d0 = chIncome.data.datasets[0], d1 = chIncome.data.datasets[1];
   d0.data = months.map(m => ai.byMonth.has(m) ? ai.byMonth.get(m) : null);
@@ -806,17 +833,21 @@ function renderSlicers(){
 function renderChips(){
   const names = { pilot:t('pilotMonth'), income:t('incomeDate'), bank:t('bank') };
   $('#chips').innerHTML = Object.keys(S.filters).filter(d => S.filters[d].size).map(d =>
-    '<span class="chip"><b>' + esc(names[d]) + ':</b> ' + esc([...S.filters[d]].sort().map(v => v || t('blank')).join(', ')) + ' <span class="x" data-noexport data-clear="' + d + '">✕</span></span>').join('') +
+    { const v = [...S.filters[d]].sort().map(x => x || t('blank')); const txt = v.length > 3 ? v.slice(0, 2).join(', ') + ' … (+' + (v.length - 2) + ')' : v.join(', ');
+      return '<span class="chip" title="' + esc(v.join(', ')) + '"><b>' + esc(names[d]) + ':</b> ' + esc(txt) + ' <span class="x" data-noexport data-clear="' + d + '">✕</span></span>'; }).join('') +
     (S.cube && S.cube.dedupe ? '<span class="chip">ℹ ' + esc(t('dupChip')) + '</span>' : '');
 }
 function renderBanner(){
   const b = $('#banner'); b.className = 'banner';
   let html = '', cls = '';
   if (S.error){ html = esc(t('bannerError', { e:S.error })); cls = 'error'; }
-  else if (!S.cube){ html = esc(t('bannerEmpty')) + (hasFS ? '' : '<br>' + esc(t('noFS'))); cls = 'info'; }
+  else if (!S.cube){ /* empty state shown in #empty */ }
   else if (S.source === 'snapshot'){ html = esc(t('bannerStale', { d: fmtDT(S.cube.builtAt) })); cls = 'info'; }
   else if (S.cube.warnings.some(w => w.lvl === 'warn')){ html = esc(t('bannerWarn', { n: S.cube.warnings.filter(w => w.lvl === 'warn').length })); cls = 'info'; }
   if (html){ b.innerHTML = html; b.classList.add('show', cls); }
+  b.title = b.textContent;
+  const em = $('#empty'); em.classList.toggle('show', !S.cube);
+  em.innerHTML = S.cube ? '' : esc(t('bannerEmpty')) + (hasFS ? '' : '<br>' + esc(t('noFS')));
 }
 function renderHeader(){
   $('#asOf').textContent = S.cube ? t('updated', { d: fmtDT(S.cube.builtAt) }) : '';
@@ -920,10 +951,11 @@ function openSettings(){
       '<div class="sec">' + esc(t('fileNames')) + '</div>' +
       ['pot','dim','fact'].map(k => '<div class="form-row"><label>' + esc(t('f_' + k)) + '</label><input type="text" data-f="' + k + '" value="' + esc(draft.files[k]) + '"></div>').join('') +
       '<div class="sec">' + esc(t('incomeMode')) + '</div>' +
-      '<div class="form-row"><label>' + esc(t('incomeMode')) + '</label><select id="setMode">' + ['after','from','all','date'].map(m => '<option value="' + m + '"' + (draft.incomeMode === m ? ' selected' : '') + '>' + esc(t('m_' + m)) + '</option>').join('') + '</select></div>' +
+      '<div class="form-row"><label>' + esc(t('incomeMode')) + '</label><select id="setMode">' + ['all','after','from','date'].map(m => '<option value="' + m + '"' + (draft.incomeMode === m ? ' selected' : '') + '>' + esc(t('m_' + m)) + '</option>').join('') + '</select></div>' +
       '<div class="form-row"><label>' + esc(t('incomeFrom')) + '</label><input type="month" id="setFrom" value="' + esc(draft.incomeFrom) + '"></div>' +
-      (mt ? '<div class="muted">' + esc(t('modeTotals')) + '</div><div class="mt">' + ['after','from','all','date'].map(m => '<div class="' + (m === S.cube.mode ? 'cur' : '') + '">' + esc(t('m_' + m)) + '<b>' + fmtCompact(mt[m]) + '</b>' + fmtInt(mt[m]) + '</div>').join('') + '</div>' : '') +
-      '<div class="form-row" style="margin-top:14px"><label>' + esc(t('joinKey')) + '</label><select id="setKey">' + ['IDENTIFYCODE','CONTRAGENTID'].map(k => '<option' + (draft.joinKey === k ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div>' +
+      (mt ? '<div class="muted">' + esc(t('modeTotals')) + '</div><div class="mt">' + ['all','after','from','date'].map(m => '<div class="' + (m === S.cube.mode ? 'cur' : '') + '">' + esc(t('m_' + m)) + '<b>' + fmtCompact(mt[m]) + '</b>' + fmtInt(mt[m]) + '</div>').join('') + '</div>' : '') +
+      '<div class="form-row" style="margin-top:14px"><label>' + esc(t('bankTop')) + '</label><select id="setTop">' + [3,5,10,0].map(n => '<option value="' + n + '"' + (Number(draft.bankTopN) === n ? ' selected' : '') + '>' + esc(n ? t('topN', { n }) + (n === 3 ? ' — ' + t('likePbi') : '') : t('topAll')) + '</option>').join('') + '</select></div>' +
+      '<div class="form-row"><label>' + esc(t('joinKey')) + '</label><select id="setKey">' + ['IDENTIFYCODE','CONTRAGENTID'].map(k => '<option' + (draft.joinKey === k ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div>' +
       '<div class="sec"></div><button class="btn" data-sact="clear">' + esc(t('clearHistory')) + '</button>';
   };
   const readForm = () => {
@@ -931,6 +963,7 @@ function openSettings(){
     const m = $('#setMode'); if (m) draft.incomeMode = m.value;
     const fr = $('#setFrom'); if (fr && fr.value) draft.incomeFrom = fr.value;
     const k = $('#setKey'); if (k) draft.joinKey = k.value;
+    const tp = $('#setTop'); if (tp) draft.bankTopN = Number(tp.value);
   };
   openDialog(t('settingsTitle'), body, '<button class="btn" data-act="close">' + esc(t('cancel')) + '</button><button class="btn primary" data-act="save">' + esc(t('save')) + '</button>', async a => {
     if (a !== 'save') return;
@@ -955,9 +988,25 @@ function openSettings(){
   };
 }
 
+/* ======================= FIT TO SCREEN ======================= */
+const BASE_W = 1440, BASE_H = 900;
+function fit(){
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const s = Math.min(vh / BASE_H, vw / BASE_W);
+  const app = $('#app');
+  app.style.width = (vw / s) + 'px'; app.style.height = (vh / s) + 'px';
+  app.style.transform = 'scale(' + s + ')';
+  const dpr = (window.devicePixelRatio || 1) * s;
+  [chBank, chPilot, chIncome].forEach(c => { if (c && c.options.devicePixelRatio !== dpr){ c.options.devicePixelRatio = dpr; c.resize(); } });
+}
+window.addEventListener('resize', fit);
+
 /* ======================= EXPORT ======================= */
 async function snapshotCanvas(){
-  return html2canvas($('#app'), { scale:2, backgroundColor:'#f4f6f2', ignoreElements: el => el.hasAttribute && el.hasAttribute('data-noexport') });
+  const app = $('#app'), tr = app.style.transform;
+  app.style.transform = 'none';
+  try { return await html2canvas(app, { scale:2, backgroundColor:'#f4f6f2', ignoreElements: el => el.hasAttribute && el.hasAttribute('data-noexport') }); }
+  finally { app.style.transform = tr; }
 }
 const stamp = () => new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '-');
 async function exportPng(){
@@ -984,7 +1033,7 @@ $('#btnPdf').onclick = exportPdf;
 $('#compareSel').onchange = e => { S.compareId = e.target.value; localStorage.setItem('zkp:compare', S.compareId); renderAll(); };
 document.querySelector('.sidebar').addEventListener('change', e => {
   const i = e.target; if (!i.dataset.dim) return;
-  const set = S.filters[i.dataset.dim]; i.checked ? set.add(i.value) : set.delete(i.value); renderAll();
+  const set = S.filters[i.dataset.dim]; S.fsrc[i.dataset.dim] = 'slicer'; i.checked ? set.add(i.value) : set.delete(i.value); renderAll();
 });
 document.querySelector('.sidebar').addEventListener('click', e => {
   if (e.target.classList.contains('slicer-clear')){ S.filters[e.target.closest('.slicer').dataset.dim].clear(); renderAll(); }
@@ -993,9 +1042,9 @@ $('#chips').addEventListener('click', e => { const d = e.target.dataset.clear; i
 
 /* ======================= INIT ======================= */
 (async function init(){
-  try { const s = JSON.parse(localStorage.getItem('zkp:settings') || 'null'); if (s) S.settings = Object.assign({}, DEFAULT_SETTINGS, s, { files: Object.assign({}, DEFAULT_SETTINGS.files, s.files || {}) }); } catch (_) {}
+  try { const s = JSON.parse(localStorage.getItem('zkp:settings') || 'null'); if (s && (s.settingsVer || 1) < 2){ s.incomeMode = 'all'; s.dedupe = false; s.bankTopN = 3; s.settingsVer = 2; localStorage.setItem('zkp:settings', JSON.stringify(s)); } if (s) S.settings = Object.assign({}, DEFAULT_SETTINGS, s, { files: Object.assign({}, DEFAULT_SETTINGS.files, s.files || {}) }); } catch (_) {}
   S.compareId = localStorage.getItem('zkp:compare') || '';
-  makeCharts();
+  makeCharts(); fit();
   S.snapshots = (await KV.get('snapshots')) || [];
   S.log = (await KV.get('log')) || [];
   if (hasFS) S.handles = ((await KV.get('handles')) || []).filter(h => h && typeof h.queryPermission === 'function');
