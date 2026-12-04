@@ -18,6 +18,8 @@
   prozorro_final.parquet (+ .csv)       — детальна таблиця
   participants_by_month.csv             — учасник × місяць
   participants_by_quarter.csv           — учасник × квартал
+  buyers_by_month.csv                   — замовник × місяць
+  buyers_by_quarter.csv                 — замовник × квартал
 """
 import os
 import re
@@ -287,6 +289,48 @@ def period_table(df: pd.DataFrame, period: str) -> pd.DataFrame:
     return out.sort_values(["participant_edrpou", period])
 
 
+def buyer_period_table(df: pd.DataFrame, period: str) -> pd.DataFrame:
+    """Замовник × період. Спершу згортаємо до лотів (щоб очікувана сума лоту не множилась
+    на кількість учасників), лот відносимо до періоду його першої події."""
+    d = df.copy()
+    d["lot_key"] = d["tenderID"].astype("string") + "|" + d["lot_id"].fillna("").astype("string")
+    d["win_sum"] = d["win_amount"].where(d["is_winner"] == 1)
+    d["has_participant"] = d["participant_edrpou"].notna().astype("int8")
+    lots = d.groupby("lot_key", as_index=False).agg(
+        buyer_edrpou=("buyer_edrpou", "first"),
+        tenderID=("tenderID", "first"),
+        period=(period, "min"),
+        expected_amount=("expected_amount", "first"),
+        win_sum=("win_sum", "sum"),
+        has_winner=("is_winner", "max"),
+        active=("Active_Tender", "max"),
+        n_participations=("has_participant", "sum"),
+    )
+    out = lots.groupby(["buyer_edrpou", "period"], as_index=False).agg(
+        n_tenders=("tenderID", "nunique"),
+        n_lots=("lot_key", "size"),
+        expected_sum=("expected_amount", "sum"),
+        win_sum=("win_sum", "sum"),
+        n_lots_with_winner=("has_winner", "sum"),
+        n_active_lots=("active", "sum"),
+        n_participations=("n_participations", "sum"),
+    ).rename(columns={"period": period})
+
+    info = d.groupby("buyer_edrpou", as_index=False).agg(
+        buyer_name=("buyer_name", "first"),
+        buyer_kind=("buyer_kind", "first"),
+        buyer_region=("buyer_region", "first"),
+        buyer_is_state=("buyer_is_state", "max"),
+        buyer_is_client=("buyer_is_client", "max"),
+        buyer_revenue=(f"buyer_revenue_{REVENUE_YEAR}", "first"),
+        buyer_reg_date=("buyer_reg_date", "first"),
+    ).rename(columns={"buyer_revenue": f"buyer_revenue_{REVENUE_YEAR}"})
+    out = out.merge(info, on="buyer_edrpou", how="left")
+    first = ["buyer_edrpou", period, "buyer_name"]
+    out = out[first + [c for c in out.columns if c not in first]]
+    return out.sort_values(["buyer_edrpou", period])
+
+
 COLUMNS = [
     "tenderID", "lot_id", "procurementMethodType", "mainProcurementCategory", "status", "Active_Tender",
     # замовник
@@ -330,6 +374,10 @@ def main():
                                      index=False, encoding="utf-8-sig")
     period_table(df, "quarter").to_csv(os.path.join(EXP, "participants_by_quarter.csv"),
                                        index=False, encoding="utf-8-sig")
+    buyer_period_table(df, "month").to_csv(os.path.join(EXP, "buyers_by_month.csv"),
+                                           index=False, encoding="utf-8-sig")
+    buyer_period_table(df, "quarter").to_csv(os.path.join(EXP, "buyers_by_quarter.csv"),
+                                             index=False, encoding="utf-8-sig")
 
     print("\nГотово:")
     print(f"  рядків: {len(df)}, тендерів: {df['tenderID'].nunique()}")
