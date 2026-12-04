@@ -9,8 +9,9 @@
      хто є в active_primary (Active_clients_*.xlsx) — це активні клієнти MNMP.
   2. Бере summary.csv (учасники в лотах) + тендери без учасників з tenders.csv.
   3. Додає мітки: державний замовник / учасник, клієнт банку, активний тендер.
-  4. Рахує для кожного учасника суми пропозицій і перемог по місяцях і кварталах,
-     кількість участей і перемог.
+  4. Додає виручку за рік і дату реєстрації для замовника та учасника.
+  5. Рахує для кожного учасника суми пропозицій і перемог по місяцях і кварталах,
+     кількість участей і перемог — починаючи з PERIOD_START.
 
 Результат (у prozorro_data/export/):
   prozorro_final.parquet (+ .csv)       — детальна таблиця
@@ -35,6 +36,19 @@ ACTIVE_PATH = fr"M:\Controlling\Data_Science_Projects\Activity\Active_clients_{A
 ACTIVE_SHEET = 0            # аркуш з active_primary: номер або назва, напр. "active_primary"
 
 ARREST_COL = f"NB_BLOCK_ARREST_{ARREST_MONTH}"
+
+PERIOD_START = "2025-01-01"  # з цієї дати рахуються суми/кількості по місяцях і кварталах
+
+# Виручка
+FIN_FILE = "df_2025_2026-01-01_2026-11-10.parquet"
+FIN_PATH = fr"M:\Controlling\Data_Science_Projects\Financial_indicators_tool\{FIN_FILE}"
+REVENUE_YEAR = "2025"        # лише для назви колонки
+REVENUE_COL = "REVENUE_CUR"
+
+# Дата реєстрації
+UBKI_PATH = r"C:\repo\data-science\Nazar Hnatyshyn\CORP\UBKI_v2_parser\uBKI_v3\ubki_v3.xlsx"
+UBKI_CODE_COL = "ЄДРПОУ"
+UBKI_DATE_COL = "Дата реєстрації"
 
 ONLY_CLIENT_ROWS = False    # True = лишити тільки рядки, де клієнт банку — замовник або учасник
 SAVE_CSV = True             # крім parquet зберегти ще й CSV (великий файл)
@@ -115,6 +129,41 @@ def load_clients() -> set:
     return result
 
 
+# ---------- 1б. Виручка та дата реєстрації ----------
+def load_revenue() -> pd.Series:
+    print("Виручка: читаю", os.path.basename(FIN_PATH), "...")
+    try:
+        f = pd.read_parquet(FIN_PATH, columns=["IDENTIFYCODE", REVENUE_COL])
+    except Exception as e:
+        print(f"  УВАГА: не вдалося прочитати виручку ({e}) — колонки будуть порожні")
+        return pd.Series(dtype="float64")
+    f["code"] = norm_code(f["IDENTIFYCODE"])
+    rev = f.dropna(subset=["code"]).groupby("code")[REVENUE_COL].first()
+    print(f"  компаній з виручкою: {rev.notna().sum()}")
+    return rev
+
+
+def load_reg_dates() -> pd.Series:
+    print("Дата реєстрації: читаю", os.path.basename(UBKI_PATH), "...")
+    try:
+        u = pd.read_excel(UBKI_PATH, usecols=[UBKI_CODE_COL, UBKI_DATE_COL])
+    except Exception as e:
+        print(f"  УВАГА: не вдалося прочитати дату реєстрації ({e}) — колонки будуть порожні")
+        return pd.Series(dtype="datetime64[ns]")
+    u["code"] = norm_code(u[UBKI_CODE_COL])
+    u["reg"] = pd.to_datetime(u[UBKI_DATE_COL], errors="coerce", dayfirst=True)
+    reg = u.dropna(subset=["code"]).groupby("code")["reg"].first()
+    print(f"  компаній з датою реєстрації: {reg.notna().sum()}")
+    return reg
+
+
+def add_company_info(df: pd.DataFrame, rev: pd.Series, reg: pd.Series) -> pd.DataFrame:
+    for side in ("buyer", "participant"):
+        df[f"{side}_revenue_{REVENUE_YEAR}"] = df[f"{side}_edrpou"].map(rev)
+        df[f"{side}_reg_date"] = df[f"{side}_edrpou"].map(reg)
+    return df
+
+
 # ---------- 2. Тендери ----------
 def load_tenders() -> pd.DataFrame:
     print("Тендери: читаю summary.csv і tenders.csv ...")
@@ -173,8 +222,8 @@ def add_periods_and_sums(df: pd.DataFrame) -> pd.DataFrame:
     df["month"] = event.dt.to_period("M").astype("string")
     df["quarter"] = event.dt.to_period("Q").astype("string")
 
-    p = df["participant_edrpou"]
-    has_p = p.notna()
+    # суми та кількості рахуються лише з PERIOD_START; старіші рядки лишаються в таблиці без них
+    has_p = df["participant_edrpou"].notna() & (event >= pd.Timestamp(PERIOD_START))
     df["win_amount_only"] = df["win_amount"].where(df["is_winner"] == 1)
 
     for period in ("month", "quarter"):
@@ -182,16 +231,21 @@ def add_periods_and_sums(df: pd.DataFrame) -> pd.DataFrame:
         df.loc[has_p, f"participant_bid_sum_{period}"] = g["bid_amount"].transform("sum")
         df.loc[has_p, f"participant_win_sum_{period}"] = g["win_amount_only"].transform("sum")
 
+    # кількість участей і перемог з PERIOD_START — для кожного учасника, на всіх його рядках
     g = df[has_p].groupby("participant_edrpou")
-    df.loc[has_p, "participant_n_participations"] = g["tenderID"].transform("size")
-    df.loc[has_p, "participant_n_wins"] = g["is_winner"].transform("sum")
+    df["participant_n_participations"] = df["participant_edrpou"].map(g["tenderID"].size())
+    df["participant_n_wins"] = df["participant_edrpou"].map(g["is_winner"].sum())
+    known = df["participant_edrpou"].notna()
+    df.loc[known, "participant_n_participations"] = df.loc[known, "participant_n_participations"].fillna(0)
+    df.loc[known, "participant_n_wins"] = df.loc[known, "participant_n_wins"].fillna(0)
     for c in ("participant_n_participations", "participant_n_wins"):
         df[c] = df[c].astype("Int64")
     return df.drop(columns=["win_amount_only"])
 
 
 def period_table(df: pd.DataFrame, period: str) -> pd.DataFrame:
-    d = df[df["participant_edrpou"].notna()].copy()
+    event = df["bid_date"].fillna(df["win_date"]).fillna(df["date_created"])
+    d = df[df["participant_edrpou"].notna() & (event >= pd.Timestamp(PERIOD_START))].copy()
     d["win_sum"] = d["win_amount"].where(d["is_winner"] == 1)
     out = d.groupby(["participant_edrpou", period], as_index=False).agg(
         participant_name=("participant_name", "first"),
@@ -209,9 +263,10 @@ COLUMNS = [
     "tenderID", "lot_id", "procurementMethodType", "mainProcurementCategory", "status", "Active_Tender",
     # замовник
     "buyer_edrpou", "buyer_name", "buyer_kind", "buyer_region", "buyer_is_state", "buyer_is_client",
+    f"buyer_revenue_{REVENUE_YEAR}", "buyer_reg_date",
     # учасник
     "participant_edrpou", "participant_name", "participant_is_state", "participant_is_fop",
-    "participant_is_client", "is_winner",
+    "participant_is_client", f"participant_revenue_{REVENUE_YEAR}", "participant_reg_date", "is_winner",
     # суми
     "expected_amount", "bid_amount", "win_amount",
     # дати та періоди
@@ -227,8 +282,11 @@ COLUMNS = [
 
 def main():
     clients = load_clients()
+    rev = load_revenue()
+    reg = load_reg_dates()
     df = load_tenders()
     df = add_flags(df, clients)
+    df = add_company_info(df, rev, reg)
     df = add_periods_and_sums(df)
     df = df[COLUMNS]
 
