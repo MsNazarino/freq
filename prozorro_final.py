@@ -11,8 +11,8 @@
   3. Додає мітки: державний замовник / учасник, клієнт банку, активний тендер.
   4. Додає виручку за рік і дату реєстрації для замовника та учасника.
      Лишає лише учасників MNMP: виручка < MNMP_MAX_REVENUE.
-  5. Рахує для кожного учасника суми пропозицій і перемог по місяцях і кварталах,
-     кількість участей і перемог — починаючи з PERIOD_START.
+  5. Лишає лише рядки з подією від PERIOD_START і рахує для кожного учасника
+     суми пропозицій і перемог по місяцях і кварталах, кількість участей і перемог.
 
 Результат (у prozorro_data/export/):
   prozorro_final.parquet (+ .csv)       — детальна таблиця
@@ -38,7 +38,7 @@ ACTIVE_SHEET = 0            # аркуш з active_primary: номер або н
 
 ARREST_COL = f"NB_BLOCK_ARREST_{ARREST_MONTH}"
 
-PERIOD_START = "2025-01-01"  # з цієї дати рахуються суми/кількості по місяцях і кварталах
+PERIOD_START = "2025-01-01"  # у всі таблиці потрапляють лише рядки з подією від цієї дати
 
 # Виручка
 FIN_FILE = "df_2025_2026-01-01_2026-11-10.parquet"
@@ -240,7 +240,7 @@ def add_flags(df: pd.DataFrame, clients: set) -> pd.DataFrame:
 
 # ---------- 4. Періоди та суми ----------
 def add_periods_and_sums(df: pd.DataFrame) -> pd.DataFrame:
-    print("Суми по місяцях і кварталах ...")
+    print("Періоди, фільтр за датою, суми по місяцях і кварталах ...")
     for c in ("date_created", "bid_date", "win_date"):
         df[c] = to_local_dt(df[c])
 
@@ -249,8 +249,12 @@ def add_periods_and_sums(df: pd.DataFrame) -> pd.DataFrame:
     df["month"] = event.dt.to_period("M").astype("string")
     df["quarter"] = event.dt.to_period("Q").astype("string")
 
-    # суми та кількості рахуються лише з PERIOD_START; старіші рядки лишаються в таблиці без них
-    has_p = df["participant_edrpou"].notna() & (event >= pd.Timestamp(PERIOD_START))
+    # лишаємо лише рядки з подією від PERIOD_START
+    before = len(df)
+    df = df[event >= pd.Timestamp(PERIOD_START)].copy()
+    print(f"  рядків з {PERIOD_START}: {before} -> {len(df)}")
+
+    has_p = df["participant_edrpou"].notna()
     df["win_amount_only"] = df["win_amount"].where(df["is_winner"] == 1)
 
     for period in ("month", "quarter"):
@@ -258,21 +262,16 @@ def add_periods_and_sums(df: pd.DataFrame) -> pd.DataFrame:
         df.loc[has_p, f"participant_bid_sum_{period}"] = g["bid_amount"].transform("sum")
         df.loc[has_p, f"participant_win_sum_{period}"] = g["win_amount_only"].transform("sum")
 
-    # кількість участей і перемог з PERIOD_START — для кожного учасника, на всіх його рядках
     g = df[has_p].groupby("participant_edrpou")
-    df["participant_n_participations"] = df["participant_edrpou"].map(g["tenderID"].size())
-    df["participant_n_wins"] = df["participant_edrpou"].map(g["is_winner"].sum())
-    known = df["participant_edrpou"].notna()
-    df.loc[known, "participant_n_participations"] = df.loc[known, "participant_n_participations"].fillna(0)
-    df.loc[known, "participant_n_wins"] = df.loc[known, "participant_n_wins"].fillna(0)
+    df.loc[has_p, "participant_n_participations"] = g["tenderID"].transform("size")
+    df.loc[has_p, "participant_n_wins"] = g["is_winner"].transform("sum")
     for c in ("participant_n_participations", "participant_n_wins"):
         df[c] = df[c].astype("Int64")
     return df.drop(columns=["win_amount_only"])
 
 
 def period_table(df: pd.DataFrame, period: str) -> pd.DataFrame:
-    event = df["bid_date"].fillna(df["win_date"]).fillna(df["date_created"])
-    d = df[df["participant_edrpou"].notna() & (event >= pd.Timestamp(PERIOD_START))].copy()
+    d = df[df["participant_edrpou"].notna()].copy()
     d["win_sum"] = d["win_amount"].where(d["is_winner"] == 1)
     out = d.groupby(["participant_edrpou", period], as_index=False).agg(
         participant_name=("participant_name", "first"),
@@ -282,7 +281,9 @@ def period_table(df: pd.DataFrame, period: str) -> pd.DataFrame:
         n_wins=("is_winner", "sum"),
         participant_is_client=("participant_is_client", "max"),
         participant_is_state=("participant_is_state", "max"),
-    )
+        participant_revenue=(f"participant_revenue_{REVENUE_YEAR}", "first"),
+        participant_reg_date=("participant_reg_date", "first"),
+    ).rename(columns={"participant_revenue": f"participant_revenue_{REVENUE_YEAR}"})
     return out.sort_values(["participant_edrpou", period])
 
 
