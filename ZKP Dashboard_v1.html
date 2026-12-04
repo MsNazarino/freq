@@ -210,47 +210,31 @@ table.t.dup{width:auto;min-width:520px;margin-top:8px}
 <script>
 'use strict';
 /* ======================= ВЕРСІЇ / CHANGELOG ======================= */
-const APP_VERSION = '1.0.2';
+const APP_VERSION = '1.0.0';
 const CHANGELOG = [
-  { v:'1.0.2', date:'2026-12-04',
-    uk:['Розрахунки приведено до DAX-мір Power BI: Total Income = SUM(Income_Value) за весь період; Total Engaged = кількість рядків з Is_Engaged = 1; Total Potential Clients = COUNTROWS(potential_clients) з дублікатами.',
-        'Дельти: внесок останнього місяця в поточному фільтрі (MAX Pilot Month / останній Income Date), як Engaged / Card / Conv / Income MoM Text.',
-        'Графік банків — Топ-3 з рівними значеннями, як у Power BI (змінюється в ⚙).',
-        'Збережені налаштування автоматично переведено на логіку Power BI.'],
-    en:['Calculations now follow the Power BI DAX measures: Total Income = SUM(Income_Value) over all dates; Total Engaged = count of rows with Is_Engaged = 1; Total Potential Clients = COUNTROWS(potential_clients) incl. duplicates.',
-        'Deltas: latest month contribution in the current filter (MAX Pilot Month / latest Income Date), like Engaged / Card / Conv / Income MoM Text.',
-        'Bank chart shows Top 3 incl. ties, as in Power BI (configurable in ⚙).',
-        'Saved settings were migrated to the Power BI logic automatically.'] },
-  { v:'1.0.1', date:'2026-12-04',
-    uk:['Дашборд завжди вміщується в один екран без прокрутки (як «Fit to page» у Power BI) — при будь-якому розмірі вікна і масштабі 100%.',
-        'Фільтри, KPI і графіки ділять висоту екрана; довгі списки фільтрів прокручуються всередині блоку.',
-        'Рядок статусу і чипи фільтрів займають один рядок; довгий вибір скорочується (наведіть, щоб побачити всі значення).',
-        'Як у Power BI: вибір у фільтрі зліва прибирає зайві стовпчики з графіка, а клік по графіку лише підсвічує вибране.'],
-    en:['The dashboard always fits one screen without scrolling (like Power BI "Fit to page") at any window size at 100% zoom.',
-        'Filters, KPIs and charts share the screen height; long filter lists scroll inside their box.',
-        'Status line and filter chips take one row; long selections are shortened (hover to see all values).',
-        'Like Power BI: a selection in the left filters removes other bars from the chart, while clicking a chart only highlights.'] },
-  { v:'1.0.0', date:'2026-11-27',
-    uk:['Перша версія: відтворення ZKP Adhoc Dashboard з Power BI.',
+  { v:'1.0.0', date:'2026-12-04',
+    uk:['Відтворення ZKP Adhoc Dashboard з Power BI. Розрахунки як у DAX-мірах: Total Potential Clients = COUNTROWS(potential_clients), Total Engaged = кількість рядків з Is_Engaged = 1, Total Cards = SUM(Cards_Count), Total Income = SUM(Income_Value), Conversion rate = Total Engaged / Total Potential Clients.',
+        'Дельти на картках — внесок останнього місяця в поточному фільтрі, як міри Engaged / Card / Conv / Income MoM Text.',
         'Кнопка «Оновити»: папку вибирають один раз, далі файли знаходяться і перечитуються автоматично.',
-        'KPI з дельтою останнього місяця, графіки за банком, місяцем пілоту і місяцем доходу.',
-        'Фільтри Pilot Month / Income Date / Bank + перехресна фільтрація кліком по графіках (Ctrl — кілька значень).',
+        'Дашборд завжди вміщується в один екран без прокрутки (як «Fit to page» у Power BI) при будь-якому розмірі вікна і масштабі 100%.',
+        'Фільтри Pilot Month / Income Date / Bank. Як у Power BI: вибір у фільтрі прибирає зайві стовпчики з графіка, а клік по графіку підсвічує вибране (Ctrl+клік — кілька значень).',
+        'Графік банків — Топ-3 з рівними значеннями, як у Power BI (змінюється в ⚙).',
+        'Вкладка «Дані»: знайдені файли, перевірки даних (відсутні файли/колонки, дублікати, рядки без зв\u2019язку) і перемикач побудови графіків з дублікатами клієнтів або без них.',
         'Журнал оновлень даних і журнал версій.',
         'Порівняння з будь-яким попереднім оновленням.',
-        'Перевірки даних (відсутні файли/колонки, дублікати, рядки без зв\u2019язку).',
         'Експорт у PNG і PDF.',
-        'Українська / англійська мова інтерфейсу.',
-        'Вкладка «Дані»: перемикач побудови графіків з дублікатами клієнтів або без них.'],
-    en:['First version: rebuild of the Power BI ZKP Adhoc Dashboard.',
+        'Українська / англійська мова інтерфейсу.'],
+    en:['Rebuild of the Power BI ZKP Adhoc Dashboard. Calculations follow the DAX measures: Total Potential Clients = COUNTROWS(potential_clients), Total Engaged = count of rows with Is_Engaged = 1, Total Cards = SUM(Cards_Count), Total Income = SUM(Income_Value), Conversion rate = Total Engaged / Total Potential Clients.',
+        'Card deltas show the latest month contribution in the current filter, like the Engaged / Card / Conv / Income MoM Text measures.',
         '"Refresh" button: pick the folder once, then files are found and re-read automatically.',
-        'KPIs with latest-month delta; charts by bank, pilot month and income month.',
-        'Pilot Month / Income Date / Bank filters + cross-filtering by clicking charts (Ctrl for multiple).',
+        'The dashboard always fits one screen without scrolling (like Power BI "Fit to page") at any window size at 100% zoom.',
+        'Pilot Month / Income Date / Bank filters. Like Power BI: a filter selection removes other bars from the chart, while clicking a chart highlights the selection (Ctrl+click for several).',
+        'Bank chart shows Top 3 incl. ties, as in Power BI (configurable in ⚙).',
+        '"Data" tab: found files, data checks (missing files/columns, duplicates, unmatched rows) and a toggle to build charts with or without client duplicates.',
         'Data refresh log and version log.',
         'Comparison with any previous refresh.',
-        'Data checks (missing files/columns, duplicates, unmatched rows).',
         'PNG and PDF export.',
-        'Ukrainian / English interface.',
-        '"Data" tab: toggle to build charts with or without client duplicates.'] }
+        'Ukrainian / English interface.'] }
 ];
 
 /* ======================= I18N ======================= */
